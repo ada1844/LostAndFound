@@ -1,24 +1,26 @@
-# README
+# 落とし物マッチング
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+校内の落とし物を、「拾った人」と「探している人」の両方から登録して、条件の近いものを自動で候補に出す Ruby on Rails アプリです。
 
-Things you may want to cover:
+## できること
 
-* Ruby version
+- 「探しています」「拾いました」の投稿（写真・種類・場所・日付・特徴）
+- キーワード・種類・区分での検索
+- 反対側の投稿から、種類が同じで日付が近いものを、名前・場所の似ている順に候補表示
+- 見つかったら「解決済み」にする
 
-* System dependencies
+個人情報を集めないよう、連絡先の入力欄はありません。拾った物は学生課などの窓口へ届ける前提です。
 
-* Configuration
+## 動かし方
 
-* Database creation
+```
+$ bin/rails db:prepare
+$ bin/rails db:seed   # サンプルデータ（任意）
+$ bin/rails server
+```
 
-* Database initialization
+## テスト
 
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+```
+$ bin/rails test
+```
