@@ -1,70 +1,49 @@
 class ItemsController < ApplicationController
   before_action :set_item, only: %i[ show edit update destroy ]
 
-  # GET /items or /items.json
   def index
-    @items = Item.all
+    @items = Item.search(params).with_attached_photo.order(occurred_on: :desc, created_at: :desc)
   end
 
-  # GET /items/1 or /items/1.json
   def show
   end
 
-  # GET /items/new
   def new
-    @item = Item.new
+    @item = Item.new(kind: params[:kind].presence_in(Item::KINDS.keys) || "lost", occurred_on: Date.current)
   end
 
-  # GET /items/1/edit
   def edit
   end
 
-  # POST /items or /items.json
   def create
     @item = Item.new(item_params)
-
-    respond_to do |format|
-      if @item.save
-        format.html { redirect_to @item, notice: "Item was successfully created." }
-        format.json { render :show, status: :created, location: @item }
-      else
-        format.html { render :new, status: :unprocessable_content }
-        format.json { render json: @item.errors, status: :unprocessable_content }
-      end
+    if @item.save
+      redirect_to @item, notice: "登録しました。"
+    else
+      render :new, status: 422
     end
   end
 
-  # PATCH/PUT /items/1 or /items/1.json
   def update
-    respond_to do |format|
-      if @item.update(item_params)
-        format.html { redirect_to @item, notice: "Item was successfully updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: @item }
-      else
-        format.html { render :edit, status: :unprocessable_content }
-        format.json { render json: @item.errors, status: :unprocessable_content }
-      end
+    if @item.update(item_params)
+      redirect_to @item, notice: "更新しました。"
+    else
+      render :edit, status: 422
     end
   end
 
-  # DELETE /items/1 or /items/1.json
   def destroy
     @item.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to items_path, notice: "Item was successfully destroyed.", status: :see_other }
-      format.json { head :no_content }
-    end
+    redirect_to items_path, notice: "削除しました。", status: :see_other
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
+
     def set_item
       @item = Item.find(params.expect(:id))
     end
 
-    # Only allow a list of trusted parameters through.
     def item_params
-      params.expect(item: [ :kind, :title, :category, :place, :occurred_on, :description, :resolved ])
+      params.expect(item: [ :kind, :title, :category, :place, :occurred_on, :description, :photo ])
     end
 end
