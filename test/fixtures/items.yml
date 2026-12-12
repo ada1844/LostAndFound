@@ -1,19 +1,35 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
-one:
-  kind: MyString
-  title: MyString
-  category: MyString
-  place: MyString
-  occurred_on: 2026-12-12
-  description: MyText
+umbrella_lost:
+  kind: lost
+  title: 青い折りたたみ傘
+  category: 傘
+  place: 図書館 2階
+  occurred_on: <%= Date.current - 2 %>
+  description: 持ち手に白いテープ
   resolved: false
 
-two:
-  kind: MyString
-  title: MyString
-  category: MyString
-  place: MyString
-  occurred_on: 2026-12-12
-  description: MyText
+umbrella_found:
+  kind: found
+  title: 青い傘
+  category: 傘
+  place: 図書館
+  occurred_on: <%= Date.current - 1 %>
+  description: 折りたたみ式
   resolved: false
+
+key_found:
+  kind: found
+  title: 自転車の鍵
+  category: 鍵
+  place: 駐輪場
+  occurred_on: <%= Date.current - 30 %>
+  description: 赤いキーホルダー付き
+  resolved: false
+
+old_wallet:
+  kind: lost
+  title: 黒い財布
+  category: 財布・カード
+  place: 食堂
+  occurred_on: <%= Date.current - 10 %>
+  description: 二つ折り
+  resolved: true
