@@ -58,4 +58,16 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to items_url
   end
+
+  test "show lists match candidates" do
+    get item_url(@item)
+    assert_select "#matches h5", text: items(:umbrella_found).title
+    assert_select "#matches h5", text: items(:key_found).title, count: 0
+  end
+
+  test "resolve marks the item as resolved" do
+    patch resolve_item_url(@item)
+    assert_redirected_to item_url(@item)
+    assert @item.reload.resolved?
+  end
 end
