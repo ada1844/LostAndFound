@@ -1,11 +1,12 @@
 class ItemsController < ApplicationController
-  before_action :set_item, only: %i[ show edit update destroy ]
+  before_action :set_item, only: %i[ show edit update destroy resolve ]
 
   def index
     @items = Item.search(params).with_attached_photo.order(occurred_on: :desc, created_at: :desc)
   end
 
   def show
+    @matches = @item.matches
   end
 
   def new
@@ -18,7 +19,7 @@ class ItemsController < ApplicationController
   def create
     @item = Item.new(item_params)
     if @item.save
-      redirect_to @item, notice: "登録しました。"
+      redirect_to @item, notice: "登録しました。下の「マッチング候補」も確認してください。"
     else
       render :new, status: 422
     end
@@ -35,6 +36,11 @@ class ItemsController < ApplicationController
   def destroy
     @item.destroy!
     redirect_to items_path, notice: "削除しました。", status: :see_other
+  end
+
+  def resolve
+    @item.update!(resolved: true)
+    redirect_to @item, notice: "解決済みにしました。見つかってよかったです！"
   end
 
   private
