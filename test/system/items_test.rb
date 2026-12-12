@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 class ItemsTest < ApplicationSystemTestCase
   test "registering a found item shows the matching lost item" do
-    visit root_url
+    visit root_path
     click_link "「拾いました」を登録"
     fill_in "品名", with: "青い折りたたみ傘"
     select "傘", from: "種類"
@@ -18,7 +18,7 @@ class ItemsTest < ApplicationSystemTestCase
   end
 
   test "searching by keyword" do
-    visit root_url
+    visit root_path
     fill_in "q", with: "自転車"
     click_button "検索"
 
@@ -27,7 +27,7 @@ class ItemsTest < ApplicationSystemTestCase
   end
 
   test "marking an item as resolved" do
-    visit item_url(items(:umbrella_lost))
+    visit item_path(items(:umbrella_lost))
     click_button "解決済みにする"
 
     assert_text "解決済みにしました"
