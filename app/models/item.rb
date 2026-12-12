@@ -30,6 +30,30 @@ class Item < ApplicationRecord
   def kind_label = KINDS[kind]
   def lost? = kind == "lost"
 
+  MATCH_DAYS = 14
+
+  def opposite_kind = lost? ? "found" : "lost"
+
+  # 反対側（探している ⇔ 拾った）の未解決の投稿のうち、種類が同じで日付が近いものを似ている順に返す
+  def matches(limit: 6)
+    return [] if resolved?
+
+    Item.unresolved
+        .where(kind: opposite_kind, category: category)
+        .where(occurred_on: (occurred_on - MATCH_DAYS)..(occurred_on + MATCH_DAYS))
+        .with_attached_photo.to_a
+        .sort_by { |other| -match_percent(other) }
+        .first(limit)
+  end
+
+  # 品名・特徴の文字の似ている度合い、場所の一致、日付の近さから点数を付ける（0〜100）
+  def match_percent(other)
+    score = similarity(title, other.title) * 60 + similarity(description, other.description) * 20
+    score += 20 if place.include?(other.place) || other.place.include?(place)
+    score -= (other.occurred_on - occurred_on).abs.to_i
+    score.round.clamp(0, 100)
+  end
+
   private
 
     def photo_must_be_image
@@ -37,5 +61,18 @@ class Item < ApplicationRecord
 
       errors.add(:photo, "は JPEG・PNG・GIF・WebP の画像にしてください") unless photo.content_type.in?(PHOTO_TYPES)
       errors.add(:photo, "は 5MB 以下にしてください") if photo.blob.byte_size > 5.megabytes
+    end
+
+    def similarity(a, b)
+      x = bigrams(a)
+      y = bigrams(b)
+      return 0.0 if x.empty? || y.empty?
+
+      (x & y).size.to_f / (x | y).size
+    end
+
+    # 日本語でも使えるよう、隣り合う2文字ずつの組で比べる
+    def bigrams(text)
+      text.to_s.gsub(/\s+/, "").chars.each_cons(2).map(&:join).to_set
     end
 end
